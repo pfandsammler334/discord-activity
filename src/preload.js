@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("activityApp", {
   chooseImage: () => ipcRenderer.invoke("image:choose"),
   openDeveloperPortal: () => ipcRenderer.invoke("help:openDeveloperPortal"),
   installUpdate: () => ipcRenderer.invoke("updates:install"),
+  getVersion: () => ipcRenderer.invoke("app:version"),
   onStatus: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on("presence:status", listener);

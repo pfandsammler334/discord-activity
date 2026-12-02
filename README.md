@@ -25,8 +25,10 @@ Beim ersten Start zeigt die App eine Anleitung. Kurz zusammengefasst:
 
 Die lokale Bildauswahl ist eine Vorschau. Discord zeigt das Bild aus den hochgeladenen Art Assets an.
 
-Der Name der Discord-Anwendung bleibt der Aktivitätstitel. Überschrift, Untertext, Bild und Link-Button erscheinen in der vollständigen Profil-Aktivitätskarte; die kompakte Statuszeile kann nur den App-Namen zeigen.
+Der Name der Discord-Anwendung bleibt der Aktivitätstitel. Überschrift, Untertext, Bild und Link erscheinen in der vollständigen Profil-Aktivitätskarte; die kompakte Statuszeile kann nur den App-Namen zeigen. Der Link wird sowohl als Rich-Presence-Button als auch als anklickbarer Link auf der Überschrift gesendet.
 Discord zeigt Rich-Presence-Buttons im eigenen Profil nicht immer an. Bitte die Aktivität von einem Freund aus prüfen lassen.
+
+Während eine Aktivität läuft, werden Änderungen automatisch gesendet. **Änderungen übernehmen** sendet die aktuellen Felder zusätzlich erneut an Discord.
 
 ## Datenschutz
 

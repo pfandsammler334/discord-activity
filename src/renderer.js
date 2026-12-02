@@ -24,7 +24,10 @@ function setStatus({ status, message }) {
   };
   pill.className = `connection-pill ${status}`;
   byId("status-label").textContent = labels[status] || status;
-  byId("start-button").disabled = status === "connecting" || status === "connected";
+  byId("start-button").disabled = status === "connecting";
+  byId("start-button").innerHTML = status === "connected"
+    ? "Änderungen übernehmen"
+    : '<span class="play-icon">▶</span> Aktivität starten';
   byId("stop-button").disabled = status !== "connected" && status !== "connecting";
   if (message) {
     const kind = status === "error" ? "error" : status === "connected" ? "success" : "info";
@@ -70,6 +73,7 @@ function updatePreview() {
 
 async function init() {
   const settings = await window.activityApp.loadSettings();
+  byId("app-version").textContent = await window.activityApp.getVersion();
   for (const id of fields) byId(id).value = settings[id] || "";
   setPreviewImage(settings.previewImage || "");
   updatePreview();
@@ -85,7 +89,10 @@ async function init() {
       clearTimeout(presenceUpdateTimer);
       presenceUpdateTimer = setTimeout(async () => {
         try {
-          await window.activityApp.updatePresence(settings);
+          const updated = await window.activityApp.updatePresence(settings);
+          if (!updated) {
+            showMessage("Discord ist nicht verbunden. Bitte die Aktivität erneut starten.", "error");
+          }
         } catch (error) {
           showMessage(`Aktivität konnte nicht aktualisiert werden: ${error.message}`, "error");
         }
@@ -122,7 +129,13 @@ byId("start-button").addEventListener("click", async () => {
     return;
   }
   try {
-    await window.activityApp.startPresence({ ...settings, previewImage: selectedImagePath });
+    if (byId("connection-pill").classList.contains("connected")) {
+      const updated = await window.activityApp.updatePresence({ ...settings, previewImage: selectedImagePath });
+      if (updated) showMessage("Änderungen wurden an Discord gesendet.", "success");
+      else showMessage("Discord ist nicht verbunden. Bitte die Aktivität erneut starten.", "error");
+    } else {
+      await window.activityApp.startPresence({ ...settings, previewImage: selectedImagePath });
+    }
   } catch (error) {
     showMessage(error.message, "error");
     setStatus({ status: "error" });

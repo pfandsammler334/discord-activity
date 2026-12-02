@@ -119,50 +119,63 @@ async function disconnectPresence() {
 }
 
 function buildActivity(settings) {
-  const activity = {
-    details: (settings.heading || "").trim().slice(0, 128),
-    instance: false
-  };
+  const activity = { details: (settings.heading || "").trim().slice(0, 128), instance: false };
 
   const description = (settings.description || "").trim();
   if (description) activity.state = description.slice(0, 128);
 
   const assetKey = (settings.assetKey || "").trim();
   if (assetKey) {
-    // discord-rpc accepts camelCase arguments and maps them to RPC asset keys.
-    activity.largeImageKey = assetKey.slice(0, 256);
-    activity.largeImageText = (settings.heading || "").trim().slice(0, 128);
+    activity.assets = {
+      large_image: assetKey.slice(0, 256),
+      large_text: (settings.heading || "").trim().slice(0, 128)
+    };
   }
 
   const label = (settings.buttonLabel || "").trim();
   const url = (settings.buttonUrl || "").trim();
   if (label && url) {
+    // Keep the link reachable on clients that hide the custom button UI.
+    activity.details_url = url;
     activity.buttons = [{ label: label.slice(0, 32), url }];
   }
 
-  return activity;
+  return { pid: process.pid, activity };
 }
 
-async function startPresence(settings) {
+function validateActivitySettings(settings, requireClientId = false) {
   const clientId = (settings.clientId || "").trim();
-  if (!/^\d{17,20}$/.test(clientId)) {
+  if (requireClientId && !/^\d{17,20}$/.test(clientId)) {
     throw new Error("Bitte gib eine gültige Application-ID (17–20 Ziffern) ein.");
   }
-  if (!settings.heading.trim()) {
+  if (!(settings.heading || "").trim()) {
     throw new Error("Bitte trage eine Überschrift ein.");
   }
-  if (settings.buttonUrl) {
+  const buttonLabel = (settings.buttonLabel || "").trim();
+  const buttonUrl = (settings.buttonUrl || "").trim();
+  if (Boolean(buttonLabel) !== Boolean(buttonUrl)) {
+    throw new Error("Für den Link bitte sowohl Button-Text als auch URL ausfüllen.");
+  }
+  if (buttonUrl) {
     let parsedUrl;
     try {
-      parsedUrl = new URL(settings.buttonUrl.trim());
+      parsedUrl = new URL(buttonUrl);
     } catch {
       throw new Error("Bitte gib einen vollständigen Link ein, zum Beispiel https://beispiel.de.");
     }
     if (!["http:", "https:"].includes(parsedUrl.protocol)) {
       throw new Error("Der Button-Link muss mit http:// oder https:// beginnen.");
     }
+    if (buttonUrl.length > 512) throw new Error("Der Link darf höchstens 512 Zeichen lang sein.");
   }
+  if (buttonLabel.length > 32) {
+    throw new Error("Der Button-Text darf höchstens 32 Zeichen lang sein.");
+  }
+  return clientId;
+}
 
+async function startPresence(settings) {
+  const clientId = validateActivitySettings(settings, true);
   await disconnectPresence();
   stopping = false;
   sendStatus("connecting", "Verbinde mit Discord …");
@@ -174,7 +187,7 @@ async function startPresence(settings) {
     if (rpcClient !== client || stopping) return;
     try {
       presenceReady = true;
-      await client.setActivity(buildActivity(settings));
+      await client.request("SET_ACTIVITY", buildActivity(settings));
       sendStatus("connected", "Aktivität gesendet. Details und Link findest du in der aufgeklappten Profil-Aktivität.");
     } catch (error) {
       presenceReady = false;
@@ -211,9 +224,11 @@ ipcMain.handle("presence:start", async (_event, settings) => {
   return true;
 });
 ipcMain.handle("presence:update", async (_event, settings) => {
+  validateActivitySettings(settings);
   await saveSettings(settings);
   if (!rpcClient || !presenceReady) return false;
-  await rpcClient.setActivity(buildActivity(settings));
+  await rpcClient.request("SET_ACTIVITY", buildActivity(settings));
+  sendStatus("connected", "Änderungen wurden an Discord gesendet.");
   return true;
 });
 ipcMain.handle("presence:stop", async () => {
@@ -234,6 +249,7 @@ ipcMain.handle("help:openDeveloperPortal", () =>
   shell.openExternal("https://discord.com/developers/applications")
 );
 ipcMain.handle("updates:install", () => autoUpdater.quitAndInstall());
+ipcMain.handle("app:version", () => app.getVersion());
 
 app.whenReady().then(() => {
   createWindow();
