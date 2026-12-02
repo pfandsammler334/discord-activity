@@ -1,0 +1,15 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("activityApp", {
+  loadSettings: () => ipcRenderer.invoke("settings:load"),
+  saveSettings: (settings) => ipcRenderer.invoke("settings:save", settings),
+  startPresence: (settings) => ipcRenderer.invoke("presence:start", settings),
+  stopPresence: () => ipcRenderer.invoke("presence:stop"),
+  chooseImage: () => ipcRenderer.invoke("image:choose"),
+  openDeveloperPortal: () => ipcRenderer.invoke("help:openDeveloperPortal"),
+  onStatus: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on("presence:status", listener);
+    return () => ipcRenderer.removeListener("presence:status", listener);
+  }
+});

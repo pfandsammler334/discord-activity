@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'"
+    >
+    <title>Discord Activity</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">D</div>
+          <div>
+            <p class="eyebrow">RICH PRESENCE</p>
+            <h1>Discord Activity</h1>
+          </div>
+        </div>
+        <div id="connection-pill" class="connection-pill idle">
+          <span class="status-dot"></span>
+          <span id="status-label">Nicht aktiv</span>
+        </div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">DEINE AKTIVITÄT</p>
+        <h2>Zeig, was du machst.</h2>
+        <p>Erstelle eine eigene Discord-Aktivität mit Bild, Text und einem Link-Button.</p>
+      </section>
+
+      <div class="workspace">
+        <section class="form-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">EINSTELLUNGEN</p>
+              <h3>Aktivität anpassen</h3>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Discord Application-ID <span class="required">*</span></span>
+            <input id="clientId" type="text" inputmode="numeric" placeholder="z. B. 123456789012345678">
+            <small>Erstelle eine App unter discord.com/developers/applications und kopiere ihre ID.</small>
+          </label>
+
+          <div class="field">
+            <span>Bild</span>
+            <div class="image-control">
+              <div id="image-preview" class="image-preview">
+                <span class="image-placeholder">Kein Bild</span>
+              </div>
+              <div class="image-fields">
+                <button id="choose-image" class="button secondary" type="button">Vorschau-Bild auswählen</button>
+                <label class="field compact">
+                  <span>Discord Asset-Name</span>
+                  <input id="assetKey" type="text" placeholder="z. B. mein_bild">
+                </label>
+              </div>
+            </div>
+            <small>Das Bild muss zusätzlich im Developer Portal unter <b>Rich Presence → Art Assets</b> hochgeladen sein. Hier kannst du den Namen des Assets eintragen.</small>
+          </div>
+
+          <label class="field">
+            <span>Überschrift <span class="required">*</span></span>
+            <input id="heading" type="text" maxlength="128" placeholder="z. B. Gerade am Basteln">
+          </label>
+
+          <label class="field">
+            <span>Untertext</span>
+            <input id="description" type="text" maxlength="128" placeholder="z. B. Neues Projekt in Arbeit">
+          </label>
+
+          <div class="field">
+            <span>Link-Button <span class="optional">optional</span></span>
+            <div class="button-fields">
+              <input id="buttonLabel" type="text" maxlength="32" placeholder="Button-Text">
+              <input id="buttonUrl" type="url" placeholder="https://beispiel.de">
+            </div>
+            <small>Discord zeigt den Button nur an, wenn sowohl Text als auch Link eingetragen sind.</small>
+          </div>
+
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+          <div class="actions">
+            <button id="stop-button" class="button secondary" type="button" disabled>Beenden</button>
+            <button id="start-button" class="button primary" type="button">
+              <span class="play-icon">▶</span> Aktivität starten
+            </button>
+          </div>
+        </section>
+
+        <aside class="preview-column">
+          <p class="eyebrow preview-label">VORSCHAU</p>
+          <section class="discord-card">
+            <div class="discord-user">
+              <div class="avatar">DU</div>
+              <div>
+                <div class="username">Dein Discord-Name <span class="tag">DU</span></div>
+                <div class="playing">Spielt gerade</div>
+              </div>
+              <span class="more">•••</span>
+            </div>
+            <div class="activity-card">
+              <div id="card-image" class="card-image">
+                <span>Bild</span>
+              </div>
+              <div class="activity-copy">
+                <p id="preview-heading" class="activity-heading">Deine Überschrift</p>
+                <p id="preview-description" class="activity-description">Dein Untertext erscheint hier</p>
+                <p class="activity-description muted">Discord Rich Presence</p>
+                <button id="preview-button" class="preview-button" type="button" hidden>Link öffnen</button>
+              </div>
+            </div>
+            <div class="discord-footer"><span class="green-dot"></span> Online</div>
+          </section>
+          <div class="tip">
+            <span class="tip-icon">i</span>
+            <p>Discord muss als Desktop-App geöffnet sein. Im Browser funktioniert Rich Presence nicht.</p>
+          </div>
+        </aside>
+      </div>
+      <footer>Deine Einstellungen werden nur auf diesem Gerät gespeichert.</footer>
+    </main>
+    <dialog id="setup-dialog" class="setup-dialog">
+      <div class="dialog-top">
+        <div class="brand-mark small">D</div>
+        <button id="close-guide" class="icon-button" type="button" aria-label="Einrichtung schließen">×</button>
+      </div>
+      <p class="eyebrow">SCHNELLSTART · EINMALIGE EINRICHTUNG</p>
+      <h2>Verbinde deine Discord-App</h2>
+      <p class="guide-lead">Für eigene Bilder und Aktivitätstexte braucht Discord eine Application-ID. Deine App muss dafür <b>nicht veröffentlicht</b> werden. Du brauchst weder einen Bot noch ein Bot-Token.</p>
+      <ol class="guide-steps">
+        <li><span>1</span><div><b>Discord Developer Portal öffnen</b><small>Melde dich mit deinem Discord-Konto an und erstelle mit „New Application“ eine Anwendung.</small></div></li>
+        <li><span>2</span><div><b>Application-ID kopieren</b><small>Öffne „General Information“, kopiere die „Application ID“ und füge sie in das gleichnamige Feld der App ein.</small></div></li>
+        <li><span>3</span><div><b>Aktivitätsbild hochladen</b><small>Unter „Rich Presence → Art Assets“ ein Bild hochladen. Den Asset-Namen anschließend in der App eintragen. Das Bild muss mindestens 512 × 512 Pixel groß sein.</small></div></li>
+        <li><span>4</span><div><b>Discord öffnen und starten</b><small>Lass die Discord-Desktop-App geöffnet und klicke hier auf „Aktivität starten“.</small></div></li>
+      </ol>
+      <p class="guide-note">Die Bildauswahl in der App ist eine Vorschau. Discord zeigt das Bild aus deinen hochgeladenen Art Assets an.</p>
+      <div class="dialog-actions">
+        <button id="open-portal" class="button secondary" type="button">Developer Portal öffnen ↗</button>
+        <button id="finish-guide" class="button primary" type="button">Verstanden, los geht’s</button>
+      </div>
+    </dialog>
+    <script src="renderer.js"></script>
+  </body>
+</html>

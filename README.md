@@ -1,0 +1,33 @@
+# Discord Activity
+
+Eine Desktop-App für eine eigene Discord-Rich-Presence – mit Bild, Überschrift, Untertext und optionalem Link-Button. Verfügbar für Windows und Linux.
+
+> **Voraussetzung:** Für eigene Rich-Presence-Bilder verlangt Discord eine Application-ID. Die App führt dich beim ersten Start durch die kostenlose Einrichtung. Du brauchst weder einen Bot noch ein Bot-Token; deine Anwendung muss nicht veröffentlicht werden.
+
+## Installer herunterladen
+
+Öffne den Bereich **Releases** dieses Repositorys und lade den Installer für dein Betriebssystem herunter:
+
+- **Windows:** `Discord-Activity-Setup-...exe`
+- **Linux:** `.AppImage` (portable) oder `.deb` (Debian/Ubuntu)
+
+Nach der Installation die Discord-Desktop-App und anschließend Discord Activity öffnen.
+
+## Erste Einrichtung
+
+Beim ersten Start zeigt die App eine Anleitung. Kurz zusammengefasst:
+
+1. Im [Discord Developer Portal](https://discord.com/developers/applications) kostenlos eine Anwendung erstellen.
+2. Unter **General Information** die **Application ID** kopieren und in der App eintragen.
+3. Unter **Rich Presence → Art Assets** ein Bild hochladen und seinen Asset-Namen in der App eintragen.
+4. Überschrift, Untertext und optional Button-Link setzen, dann **Aktivität starten** anklicken.
+
+Die lokale Bildauswahl ist eine Vorschau. Discord zeigt das Bild aus den hochgeladenen Art Assets an.
+
+## Datenschutz
+
+Die Einstellungen werden lokal auf deinem Gerät gespeichert. Die App benötigt deine Discord-Zugangsdaten nicht. Die Verbindung zur Discord-Desktop-App erfolgt über Discords lokale Rich-Presence-Schnittstelle.
+
+## Entwickler
+
+Installer werden automatisch für Windows und Linux gebaut. Änderungen auf `main` erzeugen Test-Artefakte; ein Tag im Format `v1.0.0` erstellt ein GitHub Release mit den Windows- und Linux-Installern.
