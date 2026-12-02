@@ -24,6 +24,8 @@ Beim ersten Start zeigt die App eine Anleitung. Kurz zusammengefasst:
 
 Die lokale Bildauswahl ist eine Vorschau. Discord zeigt das Bild aus den hochgeladenen Art Assets an.
 
+Der Name der Discord-Anwendung bleibt der Aktivitätstitel. Überschrift, Untertext, Bild und Link-Button erscheinen in der vollständigen Profil-Aktivitätskarte; die kompakte Statuszeile kann nur den App-Namen zeigen.
+
 ## Datenschutz
 
 Die Einstellungen werden lokal auf deinem Gerät gespeichert. Die App benötigt deine Discord-Zugangsdaten nicht. Die Verbindung zur Discord-Desktop-App erfolgt über Discords lokale Rich-Presence-Schnittstelle.

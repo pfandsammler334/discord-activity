@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld("activityApp", {
   loadSettings: () => ipcRenderer.invoke("settings:load"),
   saveSettings: (settings) => ipcRenderer.invoke("settings:save", settings),
   startPresence: (settings) => ipcRenderer.invoke("presence:start", settings),
+  updatePresence: (settings) => ipcRenderer.invoke("presence:update", settings),
   stopPresence: () => ipcRenderer.invoke("presence:stop"),
   chooseImage: () => ipcRenderer.invoke("image:choose"),
   openDeveloperPortal: () => ipcRenderer.invoke("help:openDeveloperPortal"),

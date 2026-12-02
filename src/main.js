@@ -5,9 +5,9 @@ const RPC = require("discord-rpc");
 
 let mainWindow;
 let rpcClient;
-let activeClientId;
 let reconnectTimer;
 let stopping = false;
+let presenceReady = false;
 
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
 
@@ -59,7 +59,7 @@ async function disconnectPresence() {
   stopReconnect();
   const client = rpcClient;
   rpcClient = undefined;
-  activeClientId = undefined;
+  presenceReady = false;
   if (client) {
     try {
       await client.destroy();
@@ -72,16 +72,18 @@ async function disconnectPresence() {
 
 function buildActivity(settings) {
   const activity = {
-    details: settings.heading.trim().slice(0, 128),
-    state: settings.description.trim().slice(0, 128),
+    details: (settings.heading || "").trim().slice(0, 128),
     instance: false
   };
 
-  if (settings.assetKey.trim()) {
-    activity.assets = {
-      large_image: settings.assetKey.trim().slice(0, 256),
-      large_text: (settings.imageTooltip || settings.heading).trim().slice(0, 128)
-    };
+  const description = (settings.description || "").trim();
+  if (description) activity.state = description.slice(0, 128);
+
+  const assetKey = (settings.assetKey || "").trim();
+  if (assetKey) {
+    // discord-rpc accepts camelCase arguments and maps them to RPC asset keys.
+    activity.largeImageKey = assetKey.slice(0, 256);
+    activity.largeImageText = (settings.heading || "").trim().slice(0, 128);
   }
 
   const label = (settings.buttonLabel || "").trim();
@@ -101,13 +103,20 @@ async function startPresence(settings) {
   if (!settings.heading.trim()) {
     throw new Error("Bitte trage eine Überschrift ein.");
   }
-  if (settings.buttonUrl && !/^https?:\/\//i.test(settings.buttonUrl.trim())) {
-    throw new Error("Der Button-Link muss mit http:// oder https:// beginnen.");
+  if (settings.buttonUrl) {
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(settings.buttonUrl.trim());
+    } catch {
+      throw new Error("Bitte gib einen vollständigen Link ein, zum Beispiel https://beispiel.de.");
+    }
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      throw new Error("Der Button-Link muss mit http:// oder https:// beginnen.");
+    }
   }
 
   await disconnectPresence();
   stopping = false;
-  activeClientId = clientId;
   sendStatus("connecting", "Verbinde mit Discord …");
 
   const client = new RPC.Client({ transport: "ipc" });
@@ -116,9 +125,11 @@ async function startPresence(settings) {
   client.on("ready", async () => {
     if (rpcClient !== client || stopping) return;
     try {
+      presenceReady = true;
       await client.setActivity(buildActivity(settings));
-      sendStatus("connected", "Deine Aktivität wird in Discord angezeigt.");
+      sendStatus("connected", "Aktivität gesendet. Details und Link findest du in der aufgeklappten Profil-Aktivität.");
     } catch (error) {
+      presenceReady = false;
       sendStatus("error", `Aktivität konnte nicht gesetzt werden: ${error.message}`);
     }
   });
@@ -126,6 +137,7 @@ async function startPresence(settings) {
   client.on("disconnected", () => {
     if (rpcClient !== client || stopping) return;
     rpcClient = undefined;
+    presenceReady = false;
     sendStatus("disconnected", "Discord wurde getrennt. Bitte starte die Aktivität erneut.");
   });
 
@@ -148,6 +160,12 @@ ipcMain.handle("settings:save", (_event, settings) => saveSettings(settings));
 ipcMain.handle("presence:start", async (_event, settings) => {
   await saveSettings(settings);
   await startPresence(settings);
+  return true;
+});
+ipcMain.handle("presence:update", async (_event, settings) => {
+  await saveSettings(settings);
+  if (!rpcClient || !presenceReady) return false;
+  await rpcClient.setActivity(buildActivity(settings));
   return true;
 });
 ipcMain.handle("presence:stop", async () => {

@@ -1,6 +1,7 @@
 const byId = (id) => document.getElementById(id);
 const fields = ["clientId", "assetKey", "heading", "description", "buttonLabel", "buttonUrl"];
 let selectedImagePath = "";
+let presenceUpdateTimer;
 
 function currentSettings() {
   return Object.fromEntries(fields.map((id) => [id, byId(id).value]));
@@ -78,7 +79,18 @@ async function init() {
 
   fields.forEach((id) => byId(id).addEventListener("input", () => {
     updatePreview();
-    window.activityApp.saveSettings({ ...currentSettings(), previewImage: selectedImagePath });
+    const settings = { ...currentSettings(), previewImage: selectedImagePath };
+    window.activityApp.saveSettings(settings);
+    if (byId("connection-pill").classList.contains("connected")) {
+      clearTimeout(presenceUpdateTimer);
+      presenceUpdateTimer = setTimeout(async () => {
+        try {
+          await window.activityApp.updatePresence(settings);
+        } catch (error) {
+          showMessage(`Aktivität konnte nicht aktualisiert werden: ${error.message}`, "error");
+        }
+      }, 700);
+    }
   }));
 }
 
