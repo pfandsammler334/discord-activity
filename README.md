@@ -12,6 +12,7 @@ Eine Desktop-App für eine eigene Discord-Rich-Presence – mit Bild, Überschri
 - **Linux:** `.AppImage` (portable) oder `.deb` (Debian/Ubuntu)
 
 Nach der Installation die Discord-Desktop-App und anschließend Discord Activity öffnen.
+Die App prüft automatisch auf neue Releases und lädt Updates herunter. Unter Linux funktioniert das automatische Update mit dem **AppImage**; `.deb`-Installationen werden über den Paketmanager aktualisiert. Version 1.0.3 ist die erste Version mit Auto-Update und muss einmal manuell installiert werden.
 
 ## Erste Einrichtung
 
@@ -25,6 +26,7 @@ Beim ersten Start zeigt die App eine Anleitung. Kurz zusammengefasst:
 Die lokale Bildauswahl ist eine Vorschau. Discord zeigt das Bild aus den hochgeladenen Art Assets an.
 
 Der Name der Discord-Anwendung bleibt der Aktivitätstitel. Überschrift, Untertext, Bild und Link-Button erscheinen in der vollständigen Profil-Aktivitätskarte; die kompakte Statuszeile kann nur den App-Namen zeigen.
+Discord zeigt Rich-Presence-Buttons im eigenen Profil nicht immer an. Bitte die Aktivität von einem Freund aus prüfen lassen.
 
 ## Datenschutz
 

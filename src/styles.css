@@ -34,6 +34,10 @@ h1 { margin: 0; font: 600 17px "Space Grotesk",sans-serif; }
 .connection-pill.connected .status-dot, .green-dot { background: #43d68b; box-shadow: 0 0 10px #43d68b55; }
 .connection-pill.connecting .status-dot { background: #f3bb5a; }
 .connection-pill.error .status-dot { background: #f06b77; }
+.update-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 11px 13px; border: 1px solid #514a87; border-radius: 9px; background: #24213a; color: #d7d2ff; font-size: 11px; }
+.update-banner[hidden] { display: none; }
+.update-banner strong { margin-right: 4px; color: #fff; }
+.update-banner .button { flex: 0 0 auto; padding: 8px 11px; }
 .intro { padding: 28px 0 21px; }
 .intro h2 { font: 600 27px "Space Grotesk",sans-serif; letter-spacing: -.7px; margin: 0 0 6px; }
 .intro > p:last-child { color: #9899a8; font-size: 13px; margin: 0; }

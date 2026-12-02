@@ -2,6 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const RPC = require("discord-rpc");
+const { autoUpdater } = require("electron-updater");
 
 let mainWindow;
 let rpcClient;
@@ -33,6 +34,48 @@ function sendStatus(status, message = "") {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send("presence:status", { status, message });
   }
+}
+
+function sendUpdateStatus(state, data = {}) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("updates:status", { state, ...data });
+  }
+}
+
+function configureAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  // electron-updater can replace an AppImage, but cannot update a Debian package.
+  if (process.platform === "linux" && !process.env.APPIMAGE) {
+    sendUpdateStatus("manual-linux");
+    return;
+  }
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.on("checking-for-update", () => sendUpdateStatus("checking"));
+  autoUpdater.on("update-available", (info) =>
+    sendUpdateStatus("downloading", { version: info.version, percent: 0 })
+  );
+  autoUpdater.on("download-progress", (progress) =>
+    sendUpdateStatus("downloading", {
+      percent: Math.round(progress.percent),
+      transferred: progress.transferred,
+      total: progress.total
+    })
+  );
+  autoUpdater.on("update-downloaded", (info) =>
+    sendUpdateStatus("ready", { version: info.version })
+  );
+  autoUpdater.on("update-not-available", () => sendUpdateStatus("current"));
+  autoUpdater.on("error", (error) =>
+    sendUpdateStatus("error", { message: error.message })
+  );
+
+  autoUpdater.checkForUpdates().catch((error) =>
+    sendUpdateStatus("error", { message: error.message })
+  );
 }
 
 async function loadSettings() {
@@ -185,9 +228,11 @@ ipcMain.handle("image:choose", async () => {
 ipcMain.handle("help:openDeveloperPortal", () =>
   shell.openExternal("https://discord.com/developers/applications")
 );
+ipcMain.handle("updates:install", () => autoUpdater.quitAndInstall());
 
 app.whenReady().then(() => {
   createWindow();
+  mainWindow.webContents.once("did-finish-load", configureAutoUpdates);
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

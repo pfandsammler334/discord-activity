@@ -1,6 +1,6 @@
 {
   "name": "discord-activity",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Individuelle Discord Rich Presence für Windows und Linux",
   "author": {
     "name": "Discord Activity",
@@ -14,7 +14,8 @@
     "dist:linux": "electron-builder --linux --publish never"
   },
   "dependencies": {
-    "discord-rpc": "^4.0.1"
+    "discord-rpc": "^4.0.1",
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "^45.6.0",
@@ -30,6 +31,14 @@
     "files": [
       "src/**/*",
       "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "pfandsammler334",
+        "repo": "discord-activity",
+        "releaseType": "release"
+      }
     ],
     "win": {
       "icon": "build/icon.ico",

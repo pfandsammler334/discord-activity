@@ -25,6 +25,13 @@
           <span id="status-label">Nicht aktiv</span>
         </div>
       </header>
+      <section id="update-banner" class="update-banner" hidden aria-live="polite">
+        <div>
+          <strong id="update-title">Update</strong>
+          <span id="update-message"></span>
+        </div>
+        <button id="install-update" class="button primary" type="button" hidden>Jetzt neu starten</button>
+      </section>
 
       <section class="intro">
         <p class="eyebrow">DEINE AKTIVITÄT</p>
@@ -80,7 +87,7 @@
               <input id="buttonLabel" type="text" maxlength="32" placeholder="Button-Text">
               <input id="buttonUrl" type="url" placeholder="https://beispiel.de">
             </div>
-            <small>Discord zeigt den Button nur an, wenn sowohl Text als auch Link eingetragen sind.</small>
+            <small>Beides ausfüllen. Discord blendet eigene Buttons im eigenen Profil häufig aus – bitte teste die Profilkarte auch mit einem Freund.</small>
           </div>
 
           <div id="message" class="message" role="status" aria-live="polite"></div>

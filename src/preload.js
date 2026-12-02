@@ -8,9 +8,15 @@ contextBridge.exposeInMainWorld("activityApp", {
   stopPresence: () => ipcRenderer.invoke("presence:stop"),
   chooseImage: () => ipcRenderer.invoke("image:choose"),
   openDeveloperPortal: () => ipcRenderer.invoke("help:openDeveloperPortal"),
+  installUpdate: () => ipcRenderer.invoke("updates:install"),
   onStatus: (callback) => {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on("presence:status", listener);
     return () => ipcRenderer.removeListener("presence:status", listener);
+  },
+  onUpdateStatus: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on("updates:status", listener);
+    return () => ipcRenderer.removeListener("updates:status", listener);
   }
 });

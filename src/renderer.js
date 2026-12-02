@@ -134,4 +134,33 @@ byId("stop-button").addEventListener("click", async () => {
 });
 
 window.activityApp.onStatus(setStatus);
+window.activityApp.onUpdateStatus(({ state, version, percent, message }) => {
+  const banner = byId("update-banner");
+  const title = byId("update-title");
+  const text = byId("update-message");
+  const installButton = byId("install-update");
+
+  if (state === "current" || state === "checking") {
+    banner.hidden = true;
+    return;
+  }
+
+  banner.hidden = false;
+  installButton.hidden = state !== "ready";
+  if (state === "downloading") {
+    title.textContent = `Update ${version || ""}`;
+    text.textContent = ` wird automatisch heruntergeladen${percent ? ` (${percent} %)` : " …"}`;
+  } else if (state === "ready") {
+    title.textContent = `Version ${version} ist bereit`;
+    text.textContent = " – jetzt neu starten oder beim Beenden installieren lassen.";
+  } else if (state === "manual-linux") {
+    title.textContent = "Updates für Linux";
+    text.textContent = " Automatische Updates gibt es mit dem AppImage; .deb-Dateien bitte über den Paketmanager aktualisieren.";
+  } else {
+    title.textContent = "Update-Prüfung nicht möglich";
+    text.textContent = message ? ` ${message}` : " Bitte später erneut versuchen.";
+  }
+});
+
+byId("install-update").addEventListener("click", () => window.activityApp.installUpdate());
 init().catch((error) => showMessage(`Einstellungen konnten nicht geladen werden: ${error.message}`, "error"));

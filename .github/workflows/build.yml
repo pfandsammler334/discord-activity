@@ -23,13 +23,18 @@ jobs:
           - platform: Windows
             runner: windows-latest
             command: npm run dist:win
-            artifact: dist/*.exe
+            artifact: |
+              dist/*.exe
+              dist/*.blockmap
+              dist/*.yml
           - platform: Linux
             runner: ubuntu-latest
             command: npm run dist:linux
             artifact: |
               dist/*.AppImage
               dist/*.deb
+              dist/*.blockmap
+              dist/*.yml
 
     steps:
       - name: Get source
