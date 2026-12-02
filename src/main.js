@@ -7,6 +7,7 @@ const { autoUpdater } = require("electron-updater");
 let mainWindow;
 let rpcClient;
 let reconnectTimer;
+let updateCheckTimer;
 let stopping = false;
 let presenceReady = false;
 
@@ -73,9 +74,13 @@ function configureAutoUpdates() {
     sendUpdateStatus("error", { message: error.message })
   );
 
-  autoUpdater.checkForUpdates().catch((error) =>
-    sendUpdateStatus("error", { message: error.message })
-  );
+  const checkForUpdates = () =>
+    autoUpdater.checkForUpdates().catch((error) =>
+      sendUpdateStatus("error", { message: error.message })
+    );
+  checkForUpdates();
+  updateCheckTimer = setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
+  updateCheckTimer.unref();
 }
 
 async function loadSettings() {
@@ -232,7 +237,10 @@ ipcMain.handle("updates:install", () => autoUpdater.quitAndInstall());
 
 app.whenReady().then(() => {
   createWindow();
-  mainWindow.webContents.once("did-finish-load", configureAutoUpdates);
+  mainWindow.webContents.once("did-finish-load", () => {
+    sendStatus("idle", "App gestartet. Deine Discord-Aktivität beginnt nach Klick auf „Aktivität starten“.");
+    configureAutoUpdates();
+  });
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -241,6 +249,7 @@ app.whenReady().then(() => {
 app.on("before-quit", () => {
   stopping = true;
   stopReconnect();
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
   if (rpcClient) {
     try {
       rpcClient.destroy();

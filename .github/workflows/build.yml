@@ -26,7 +26,7 @@ jobs:
             artifact: |
               dist/*.exe
               dist/*.blockmap
-              dist/*.yml
+              dist/latest.yml
           - platform: Linux
             runner: ubuntu-latest
             command: npm run dist:linux
@@ -34,7 +34,7 @@ jobs:
               dist/*.AppImage
               dist/*.deb
               dist/*.blockmap
-              dist/*.yml
+              dist/latest-linux.yml
 
     steps:
       - name: Get source
