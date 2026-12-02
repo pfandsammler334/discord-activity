@@ -14,6 +14,8 @@ Eine Desktop-App für eine eigene Discord-Rich-Presence – mit Bild, Überschri
 Nach der Installation die Discord-Desktop-App und anschließend Discord Activity öffnen.
 Die App prüft automatisch auf neue Releases und lädt Updates herunter. Unter Linux funktioniert das automatische Update mit dem **AppImage**; `.deb`-Installationen werden über den Paketmanager aktualisiert. Version 1.0.3 ist die erste Version mit Auto-Update und muss einmal manuell installiert werden.
 
+Windows-Dateien enthalten `pfandsammler334` als Herausgeber-Metadaten. Für die verifizierte Herausgeberanzeige in der Windows-Sicherheitsabfrage wäre zusätzlich ein Code-Signing-Zertifikat erforderlich.
+
 ## Erste Einrichtung
 
 Beim ersten Start zeigt die App eine Anleitung. Kurz zusammengefasst:

@@ -43,6 +43,23 @@ function sendUpdateStatus(state, data = {}) {
   }
 }
 
+async function sendStartupFeedback() {
+  let message = `App gestartet (Version ${app.getVersion()}). Deine Discord-Aktivität beginnt nach Klick auf „Aktivität starten“.`;
+  const markerPath = path.join(app.getPath("userData"), "pending-update.json");
+  try {
+    const marker = JSON.parse(await fs.readFile(markerPath, "utf8"));
+    if (marker.version === app.getVersion()) {
+      await fs.unlink(markerPath);
+      message = `Update ${app.getVersion()} erfolgreich installiert.`;
+    } else if (marker.version) {
+      message = `Update ${marker.version} ist heruntergeladen und wird beim Beenden installiert.`;
+    }
+  } catch {
+    // No pending update marker on a normal start.
+  }
+  sendStatus("idle", message);
+}
+
 function configureAutoUpdates() {
   if (!app.isPackaged) return;
 
@@ -66,9 +83,19 @@ function configureAutoUpdates() {
       total: progress.total
     })
   );
-  autoUpdater.on("update-downloaded", (info) =>
-    sendUpdateStatus("ready", { version: info.version })
-  );
+  autoUpdater.on("update-downloaded", async (info) => {
+    try {
+      await fs.mkdir(app.getPath("userData"), { recursive: true });
+      await fs.writeFile(
+        path.join(app.getPath("userData"), "pending-update.json"),
+        JSON.stringify({ version: info.version }),
+        "utf8"
+      );
+    } catch (error) {
+      sendUpdateStatus("error", { message: `Update geladen, Bestätigung konnte nicht gespeichert werden: ${error.message}` });
+    }
+    sendUpdateStatus("ready", { version: info.version });
+  });
   autoUpdater.on("update-not-available", () => sendUpdateStatus("current"));
   autoUpdater.on("error", (error) =>
     sendUpdateStatus("error", { message: error.message })
@@ -254,7 +281,7 @@ ipcMain.handle("app:version", () => app.getVersion());
 app.whenReady().then(() => {
   createWindow();
   mainWindow.webContents.once("did-finish-load", () => {
-    sendStatus("idle", "App gestartet. Deine Discord-Aktivität beginnt nach Klick auf „Aktivität starten“.");
+    sendStartupFeedback();
     configureAutoUpdates();
   });
   app.on("activate", () => {
